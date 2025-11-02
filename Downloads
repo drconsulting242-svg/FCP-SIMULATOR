@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FC Port Ex – GCR Improvement Simulator (SIM+)</title>
+  </head>
+  <body class="bg-slate-50">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[dev]
+  command = "npm run dev"
+  port = 5173
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+{
+  "name": "fcportex-sim",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "framer-motion": "^11.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^2.12.7"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.2",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.14",
+    "vite": "^5.4.8"
+  }
+}
+export default {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+}
+
+# FC Port Ex – GCR Improvement Simulator (SIM+)
+
+A ready-to-run React (Vite) app using Tailwind + Framer Motion + Recharts.
+
+## Quick start
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL shown by Vite.
+
+## What’s inside
+- Multi-tab simulator (Simulator, Berth Planner, Yard Map, Labor & Budget, Delays, GCR Model, Challenge, Live Camera, Export, Tests)
+- CSV downloads (Summary + Per-vessel breakdown)
+- Live Camera tab (image URL auto-refresh or Google Maps embed)
+- Presets for stow profiles
+- Built-in tests page
+
+## Tailwind
+Tailwind is pre-wired in `src/index.css`, `tailwind.config.js`, and `postcss.config.js`.
+
+## Fixes vs earlier snippet
+- Classname typo fixed: `bg-gradient_to-b` → `bg-gradient-to-b`.
+
+# FC Port Ex – GCR Improvement Simulator (SIM+) – Deploy Guide
+
+## Option A: Vercel (Recommended, fastest)
+1. Create a new GitHub repo and upload this folder (or import directly in Vercel).
+2. In Vercel, click **New Project** → select the repo.
+3. Settings will auto-detect Vite via `vercel.json`:
+   - Install: `npm ci || npm install`
+   - Build: `npm run build`
+   - Output: `dist`
+4. Deploy → you'll get a live URL in ~1–2 minutes.
+
+## Option B: Netlify
+1. Create a Netlify site, connect to the repo or **Deploy from Git**.
+2. Build command: `npm run build` — Publish directory: `dist`.
+3. `netlify.toml` is included for SPA routing.
+
+## Option C: Docker (any server)
+```bash
+docker build -t fcportex-sim .
+docker run -p 8080:80 fcportex-sim
+# open http://localhost:8080
+```
+
+## Environment / Maps
+- For **Live Camera → Google Maps** embeds, add your API key in the UI where prompted.
+
+## Troubleshooting
+- If CSV downloads don't prompt in iFrames, open the app in a new tab or disable popup blockers.
+- If Vercel build fails: ensure `package.json` exists at project root with `build` script.
+- If Tailwind is used but not visible, verify PostCSS/Tailwind configs are in repo (or use CDN styles).
+
+---
+
+This package is generated from your current working build and is ready for hosting.
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
+  theme: { extend: {} },
+  plugins: [],
+}
+
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/static-build"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
+  ],
+  "framework": "vite",
+  "installCommand": "npm ci || npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist"
+}
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+})
+
+node_modules
+dist
+.vite
+.DS_Store
+
+# --- builder ---
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci || npm install
+COPY . .
+RUN npm run build
+
+# --- runtime ---
+FROM nginx:1.27-alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+# CSV downloads and caching headers can be tuned here if needed
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
