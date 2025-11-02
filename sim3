@@ -1,0 +1,14 @@
+# ensure vite is present as a dev dependency
+npm install --save-dev vite @vitejs/plugin-react
+
+# create/update lockfile so Vercel can 'npm ci' if it wants
+npm install
+
+# optionally pin Node for CI
+echo "20" > .nvmrc
+# or add engines to package.json:
+#   "engines": { "node": ">=18" }
+
+git add package.json package-lock.json .nvmrc
+git commit -m "Add vite devDep and lockfile"
+git push
